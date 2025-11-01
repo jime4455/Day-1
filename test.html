@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Switcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Light Mode Backgrounds */
+        body.light #page1 {
+            background: linear-gradient(135deg, #FFF34E 0%, #FFE700 100%);
+        }
+
+        body.light #page2 {
+            background: linear-gradient(135deg, #4FFFB0 0%, #1DE9B6 100%);
+        }
+
+        body.light #page3 {
+            background: linear-gradient(135deg, #F0F0F0 0%, #E0E0E0 100%);
+        }
+
+        body.light #page4 {
+            background: linear-gradient(135deg, #d25050 0%, #cd5959 100%);
+        }
+
+        body.light #page5 {
+            background: linear-gradient(135deg, #468df6 0%, #50aaf9 100%);
+        }
+
+        /* Dark Mode Backgrounds */
+        body.dark #page1 {
+            background: linear-gradient(135deg, #8B7E00 0%, #6B5F00 100%);
+        }
+
+        body.dark #page2 {
+            background: linear-gradient(135deg, #0D5C47 0%, #0A4D3C 100%);
+        }
+
+        body.dark #page3 {
+            background: linear-gradient(135deg, #2A2A2A 0%, #1A1A1A 100%);
+        }
+
+        body.dark #page4 {
+            background: linear-gradient(135deg, #6B2020 0%, #5A1818 100%);
+        }
+
+        body.dark #page5 {
+            background: linear-gradient(135deg, #1E3A6F 0%, #16305E 100%);
+        }
+
+        .character-container {
+            position: relative;
+            margin-bottom: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glow-circle {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        body.light #page1 .glow-circle {
+            background: radial-gradient(circle, rgba(255, 230, 0, 0.4) 0%, transparent 70%);
+        }
+
+        body.light #page2 .glow-circle {
+            background: radial-gradient(circle, rgba(29, 233, 182, 0.3) 0%, transparent 70%);
+        }
+
+        body.light #page3 .glow-circle {
+            background: radial-gradient(circle, rgba(100, 100, 100, 0.2) 0%, transparent 70%);
+        }
+
+        body.light #page4 .glow-circle {
+            background: radial-gradient(circle, rgba(210, 80, 80, 0.3) 0%, transparent 70%);
+        }
+
+        body.light #page5 .glow-circle {
+            background: radial-gradient(circle, rgba(70, 141, 246, 0.3) 0%, transparent 70%);
+        }
+
+        body.dark #page1 .glow-circle {
+            background: radial-gradient(circle, rgba(255, 230, 0, 0.2) 0%, transparent 70%);
+        }
+
+        body.dark #page2 .glow-circle {
+            background: radial-gradient(circle, rgba(29, 233, 182, 0.15) 0%, transparent 70%);
+        }
+
+        body.dark #page3 .glow-circle {
+            background: radial-gradient(circle, rgba(150, 150, 150, 0.1) 0%, transparent 70%);
+        }
+
+        body.dark #page4 .glow-circle {
+            background: radial-gradient(circle, rgba(210, 80, 80, 0.2) 0%, transparent 70%);
+        }
+
+        body.dark #page5 .glow-circle {
+            background: radial-gradient(circle, rgba(70, 141, 246, 0.2) 0%, transparent 70%);
+        }
+
+        .character-image {
+            position: relative;
+            z-index: 1;
+            max-width: 400px;
+            max-height: 60vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        body.light .theme-toggle {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark .theme-toggle {
+            background: rgba(50, 50, 50, 0.9);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(20deg);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark .dot {
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dot:hover {
+            transform: scale(1.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .dot.active {
+            transform: scale(1.15);
+        }
+
+        body.light .dot.active {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        body.dark .dot.active {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .dot1 {
+            background: #FFF34E;
+        }
+
+        .dot2 {
+            background: #4FFFB0;
+        }
+
+        .dot3 {
+            background: #B0B0B0;
+        }
+
+        .dot4 {
+            background: #d25050;
+        }
+
+        .dot5 {
+            background: #468df6;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Snow Effect */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fall linear infinite;
+        }
+
+        body.light .snowflake {
+            color: white;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        body.dark .snowflake {
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes fall {
+            0% {
+                top: -10%;
+                opacity: 1;
+            }
+            100% {
+                top: 110%;
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes sway {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(50px);
+            }
+        }
+
+    </style>
+</head>
+<body class="light">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle">
+        <span id="themeIcon">🌙</span>
+    </button>
+
+    <!-- Page 1 -->
+    <div id="page1" class="page active">
+        <div class="character-container">
+            <div class="glow-circle"></div>
+            <img id="img1" class="character-image" src="assets/images/ghost.png" alt="Character 1">
+        </div>
+    </div>
+
+    <!-- Page 2 -->
+    <div id="page2" class="page">
+        <div class="character-container">
+            <div class="glow-circle"></div>
+            <img id="img2" class="character-image" src="assets/images/ghost_2.png" alt="Character 2">
+        </div>
+    </div>
+
+    <!-- Page 3 -->
+    <div id="page3" class="page">
+        <div class="character-container">
+            <div class="glow-circle"></div>
+            <img id="img3" class="character-image" src="assets/images/proud.png" alt="Character 3">
+        </div>
+    </div>
+
+    <!-- Page 4 -->
+    <div id="page4" class="page">
+        <div class="character-container">
+            <div class="glow-circle"></div>
+            <img id="img4" class="character-image" src="assets/images/proud.png" alt="Character 4">
+        </div>
+    </div>
+
+    <!-- Page 5 -->
+    <div id="page5" class="page">
+        <div class="character-container">
+            <div class="glow-circle"></div>
+            <img id="img5" class="character-image" src="assets/images/proud.png" alt="Character 5">
+        </div>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="dot dot1 active" data-page="1"></div>
+        <div class="dot dot2" data-page="2"></div>
+        <div class="dot dot3" data-page="3"></div>
+        <div class="dot dot4" data-page="4"></div>
+        <div class="dot dot5" data-page="5"></div>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+        const dots = document.querySelectorAll('.dot');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+        let currentPage = 1;
+
+        // Theme Toggle
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light')) {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                themeIcon.textContent = '☀️';
+            } else {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                themeIcon.textContent = '🌙';
+            }
+        });
+
+        // Create Snow Effect
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.innerHTML = '❄';
+            snowflake.style.left = Math.random() * window.innerWidth + 'px';
+            snowflake.style.animationDuration = Math.random() * 3 + 5 + 's';
+            snowflake.style.fontSize = Math.random() * 1.5 + 0.5 + 'em';
+            snowflake.style.opacity = Math.random() * 0.6 + 0.4;
+            
+            const swayDuration = Math.random() * 2 + 2 + 's';
+            snowflake.style.animation = `fall ${snowflake.style.animationDuration} linear infinite, sway ${swayDuration} ease-in-out infinite`;
+            
+            document.body.appendChild(snowflake);
+            
+            setTimeout(() => {
+                snowflake.remove();
+            }, parseFloat(snowflake.style.animationDuration) * 1000);
+        }
+
+        // Generate snowflakes continuously
+        setInterval(createSnowflake, 200);
+
+        // Initial snowflakes
+        for (let i = 0; i < 30; i++) {
+            setTimeout(createSnowflake, i * 100);
+        }
+
+        function switchPage(pageNum) {
+            pages.forEach(page => page.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            document.getElementById(`page${pageNum}`).classList.add('active');
+            dots[pageNum - 1].classList.add('active');
+            currentPage = pageNum;
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const pageNum = parseInt(dot.getAttribute('data-page'));
+                switchPage(pageNum);
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentPage < 5) {
+                switchPage(currentPage + 1);
+            } else if (e.key === 'ArrowLeft' && currentPage > 1) {
+                switchPage(currentPage - 1);
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchStartX - touchEndX > 50 && currentPage < 5) {
+                switchPage(currentPage + 1);
+            } else if (touchEndX - touchStartX > 50 && currentPage > 1) {
+                switchPage(currentPage - 1);
+            }
+        }
+    </script>
+</body>
+</html>
